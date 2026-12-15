@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-7912
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.touroperatoroperations.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-7912")
+  (:iri-base "https://itonami.cloud/ns/tour-operator-operations#")
+
+  (class :tour-operator-operations/PackageTour
+    (:extends [:kotoba/Resource])
+    (:implements [:tour-operator-operations/DomainGovernedArtifact])
+    (:primary-key :tour-operator-operations/entityId)
+    (:required [:tour-operator-operations/entityId :tour-operator-operations/brandName :tour-operator-operations/itineraryDays :tour-operator-operations/totalPrice :tour-operator-operations/isBookable])
+    (:invariant "A PackageTour must contain at least one ItineraryComponent of each required componentType before isBookable can be set to true.")
+    (:meaning "governed-artifact"))
+
+  (class :tour-operator-operations/ItineraryComponent
+    (:extends [:kotoba/Resource])
+    (:implements [:tour-operator-operations/DomainGovernedArtifact])
+    (:primary-key :tour-operator-operations/entityId)
+    (:required [:tour-operator-operations/entityId :tour-operator-operations/componentType :tour-operator-operations/vendorRef :tour-operator-operations/unitCost :tour-operator-operations/isConfirmed :tour-operator-operations/scheduledDate])
+    (:invariant "requiresEscalation is determined solely by comparing recomputedAmount against the threshold, never by estimatedAmount.")
+    (:meaning "governance-gate"))
+
+  (class :tour-operator-operations/LiabilityScope
+    (:extends [:kotoba/Resource])
+    (:implements [:tour-operator-operations/DomainGovernedArtifact])
+    (:primary-key :tour-operator-operations/entityId)
+    (:required [:tour-operator-operations/entityId :tour-operator-operations/scopeCategory :tour-operator-operations/coverageLimit :tour-operator-operations/isBonded :tour-operator-operations/regulatorRef :tour-operator-operations/effectiveFrom])
+    (:invariant "isBonded must be true before a PackageTour can be sold under the operator's brand in jurisdictions requiring organizer bonding.")
+    (:meaning "compliance-boundary"))
+
+  (class :tour-operator-operations/VendorSettlement
+    (:extends [:kotoba/Resource])
+    (:implements [:tour-operator-operations/DomainGovernedArtifact])
+    (:primary-key :tour-operator-operations/entityId)
+    (:required [:tour-operator-operations/entityId :tour-operator-operations/estimatedAmount :tour-operator-operations/recomputedAmount :tour-operator-operations/requiresEscalation :tour-operator-operations/vendorName :tour-operator-operations/settledAt])
+    (:invariant "complianceScore is recalculated on every LiabilityScope registration and license renewal event.")
+    (:meaning "audit-trail"))
+
+  (class :tour-operator-operations/OperatorProfile
+    (:extends [:kotoba/Resource])
+    (:implements [:tour-operator-operations/DomainGovernedArtifact])
+    (:primary-key :tour-operator-operations/entityId)
+    (:required [:tour-operator-operations/entityId :tour-operator-operations/operatorName :tour-operator-operations/complianceScore :tour-operator-operations/roboticsEnabled :tour-operator-operations/licenseExpiry :tour-operator-operations/activePackages])
+    (:invariant "A GovernancePhase cannot be marked isComplete unless all linked PackageTours have passed their settlement and reconciliation gates.")
+    (:meaning "lifecycle-controller"))
+
+  (class :tour-operator-operations/GovernancePhase
+    (:extends [:kotoba/Resource])
+    (:implements [:tour-operator-operations/DomainGovernedArtifact])
+    (:primary-key :tour-operator-operations/entityId)
+    (:required [:tour-operator-operations/entityId :tour-operator-operations/phaseName :tour-operator-operations/isComplete :tour-operator-operations/startedAt :tour-operator-operations/completedAt :tour-operator-operations/governorRef])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A phase in the tour-operator governance lifecycle (design, assembly, settlement, reconciliation) tracked by the governor."))
+
+  (relation :tour-operator-operations/packageContainsComponent
+    (:from :tour-operator-operations/PackageTour)
+    (:to :tour-operator-operations/ItineraryComponent)
+    (:foreign-key :tour-operator-operations/entityId))
+
+  (relation :tour-operator-operations/packageCoveredByScope
+    (:from :tour-operator-operations/PackageTour)
+    (:to :tour-operator-operations/LiabilityScope)
+    (:foreign-key :tour-operator-operations/entityId))
+
+  (relation :tour-operator-operations/settlementForComponent
+    (:from :tour-operator-operations/VendorSettlement)
+    (:to :tour-operator-operations/ItineraryComponent)
+    (:foreign-key :tour-operator-operations/entityId))
+
+  (relation :tour-operator-operations/operatorManagesPackage
+    (:from :tour-operator-operations/OperatorProfile)
+    (:to :tour-operator-operations/PackageTour)
+    (:foreign-key :tour-operator-operations/entityId))
+
+  (relation :tour-operator-operations/phaseGovernsPackage
+    (:from :tour-operator-operations/GovernancePhase)
+    (:to :tour-operator-operations/PackageTour)
+    (:foreign-key :tour-operator-operations/entityId))
+
+  (action :tour-operator-operations/assemble-itinerary
+    (:target :tour-operator-operations/PackageTour)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Triggers robotics-assisted assembly of itinerary components into a new or existing package tour."))
+
+  (action :tour-operator-operations/recompute-settlement
+    (:target :tour-operator-operations/VendorSettlement)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Independently recomputes the settlement amount from component costs and vendor contracts, bypassing the advisor's self-reported figure."))
+
+  (action :tour-operator-operations/escalate-settlement
+    (:target :tour-operator-operations/VendorSettlement)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Routes a settlement to human review when the recomputed amount exceeds the governance threshold."))
+
+  (action :tour-operator-operations/register-liability-scope
+    (:target :tour-operator-operations/LiabilityScope)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates or updates a liability scope record and links it to the operator's bonding and consumer-protection compliance history."))
+
+  (action :tour-operator-operations/advance-governance-phase
+    (:target :tour-operator-operations/GovernancePhase)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transitions a governance phase from in-progress to complete, recording the governor approval."))
+
+)
