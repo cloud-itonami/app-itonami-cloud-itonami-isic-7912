@@ -1,10 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ItineraryComponent } from './ItineraryComponent.js';
-import type { LiabilityScope } from './LiabilityScope.js';
-import type { OperatorProfile } from './OperatorProfile.js';
-import type { GovernancePhase } from './GovernancePhase.js';
+import type { Isic7912SchemeEntry } from './Isic7912SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,34 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace PackageTour {
+export namespace Isic7912Receipt {
   export type PropertyKeys =
-    | 'brandName'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isBookable'
-    | 'itineraryDays'
-    | 'totalPrice'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly components: ItineraryComponent.ObjectSet;
-    readonly governingPhase: $SingleLinkAccessor<GovernancePhase>;
-    readonly liabilityScopes: LiabilityScope.ObjectSet;
-    readonly managingOperator: $SingleLinkAccessor<OperatorProfile>;
+    readonly schemeEntry: $SingleLinkAccessor<Isic7912SchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BrandName'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly brandName: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -61,12 +58,6 @@ export namespace PackageTour {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -79,21 +70,39 @@ export namespace PackageTour {
     /**
      *   property status: active
      *
-     *   display name: 'IsBookable'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isBookable: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ItineraryDays'
+     *   display name: 'ReceiptId'
      */
-    readonly itineraryDays: $PropType['integer'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'TotalPrice'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly totalPrice: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RootCid'
+     */
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -106,38 +115,44 @@ export namespace PackageTour {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<PackageTour, PackageTour.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic7912Receipt, Isic7912Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof PackageTour.Props = keyof PackageTour.Props,
-  > = $Osdk.Instance<PackageTour, OPTIONS, K>;
+    K extends keyof Isic7912Receipt.Props = keyof Isic7912Receipt.Props,
+  > = $Osdk.Instance<Isic7912Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof PackageTour.Props = keyof PackageTour.Props,
+    K extends keyof Isic7912Receipt.Props = keyof Isic7912Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface PackageTour extends $ObjectTypeDefinition {
+export interface Isic7912Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'PackageTour';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isic7912Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: PackageTour.ObjectSet;
-    props: PackageTour.Props;
-    linksType: PackageTour.Links;
-    strictProps: PackageTour.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'PackageTour';
-    description: "A branded travel package assembled from multiple components (flights, accommodation, transfers, excursions) and sold under the operator's own brand.";
-    displayName: 'Package Tour';
+    objectSet: Isic7912Receipt.ObjectSet;
+    props: Isic7912Receipt.Props;
+    linksType: Isic7912Receipt.Links;
+    strictProps: Isic7912Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isic7912Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISIC-7912.';
+    displayName: 'ISIC-7912 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -145,27 +160,24 @@ export interface PackageTour extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      components: $ObjectMetadata.Link<ItineraryComponent, true>;
-      governingPhase: $ObjectMetadata.Link<GovernancePhase, false>;
-      liabilityScopes: $ObjectMetadata.Link<LiabilityScope, true>;
-      managingOperator: $ObjectMetadata.Link<OperatorProfile, false>;
+      schemeEntry: $ObjectMetadata.Link<Isic7912SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'BrandName'
+       *   display name: 'CanonicalTargetId'
        */
-      brandName: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -181,12 +193,6 @@ export interface PackageTour extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -199,21 +205,39 @@ export interface PackageTour extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsBookable'
+       *   display name: 'OntologyVerificationState'
        */
-      isBookable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ItineraryDays'
+       *   display name: 'ReceiptId'
        */
-      itineraryDays: $PropertyDef<'integer', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TotalPrice'
+       *   display name: 'RepositoryAnchorId'
        */
-      totalPrice: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RootCid'
+       */
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -226,22 +250,28 @@ export interface PackageTour extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.PackageTour';
+    rid: 'ri.Isic7912Receipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const PackageTour = {
+export const Isic7912Receipt = {
   type: 'object',
-  apiName: 'PackageTour',
+  apiName: 'Isic7912Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.PackageTour',
+    rid: 'ri.Isic7912Receipt',
   },
-} satisfies PackageTour & { internalDoNotUseMetadata: { rid: string } } as PackageTour;
+} satisfies Isic7912Receipt & { internalDoNotUseMetadata: { rid: string } } as Isic7912Receipt;
